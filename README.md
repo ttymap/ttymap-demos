@@ -15,7 +15,7 @@ require("ttymap.pack").setup({
 })
 ```
 
-It needs ttymap main: the release after 0.12.0, for the camera's field of
+It needs ttymap 0.13.0 or later, for the camera's field of
 view, roll and look-at. The aircraft is the airliner of ttymap's flight
 plugin, `tps`, which ttymap fetches by default, and the scenes fly above
 the 3D terrain, so leave `ttymap.opt.render.terrain` on.
