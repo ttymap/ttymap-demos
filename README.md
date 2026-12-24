@@ -11,7 +11,7 @@ Declare this repository in your `init.lua`:
 
 ```lua
 require("ttymap.pack").setup({
-    { "ttymap/ttymap-demos", plugins = { "demos" } },
+    "ttymap/ttymap-demos",
 })
 ```
 
