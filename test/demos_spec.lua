@@ -13,10 +13,12 @@ end
 local function watch_models()
     local live = {}
     local add = ttymap.map.add_model
+    -- The test wraps ttymap's own add_model.
+    ---@diagnostic disable-next-line: duplicate-set-field
     ttymap.map.add_model = function(spec)
         local h, m = add(spec), {}
-        function m:set(pose) return h:set(pose) end
-        function m:remove()
+        function m.set(_, pose) return h:set(pose) end
+        function m.remove()
             live[m] = nil
             return h:remove()
         end
