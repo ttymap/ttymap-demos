@@ -69,7 +69,11 @@ local function chase(p, back, right, up, ahead)
     lon, lat = move(lon, lat, p.heading + 90, right)
     local a_lon, a_lat = move(p.lon, p.lat, p.heading, ahead)
     return {
-        lon = lon, lat = lat, alt = p.alt + up, sea = true, eye = true,
+        lon = lon,
+        lat = lat,
+        alt = p.alt + up,
+        sea = true,
+        eye = true,
         look_at = { lon = a_lon, lat = a_lat, alt = p.alt + 4 },
     }
 end
@@ -83,40 +87,60 @@ SPOT.alt = RWY.elev + 5
 -- The camera's places, each until its second: `{ until, fn(p) -> camera }`.
 local SHOTS = {
     -- Off its right quarter on the base leg.
-    { 30, function(p)
-        local cam = chase(p, 110, 90, 25, 0)
-        cam.fov = 50
-        return cam
-    end },
+    {
+        30,
+        function(p)
+            local cam = chase(p, 110, 90, 25, 0)
+            cam.fov = 50
+            return cam
+        end,
+    },
     -- Behind it through the turn, banking with it.
-    { BASE_T + TURN_T + 10, function(p)
-        local cam = chase(p, 116, 0, 31, 40)
-        cam.fov, cam.roll = 45, p.roll * 0.6
-        return cam
-    end },
+    {
+        BASE_T + TURN_T + 10,
+        function(p)
+            local cam = chase(p, 116, 0, 31, 40)
+            cam.fov, cam.roll = 45, p.roll * 0.6
+            return cam
+        end,
+    },
     -- Over its tail down the final, the runway ahead.
-    { TOUCHDOWN - 75, function(p)
-        local cam = chase(p, 80, 0, 20, 100)
-        cam.fov = 60
-        return cam
-    end },
+    {
+        TOUCHDOWN - 75,
+        function(p)
+            local cam = chase(p, 80, 0, 20, 100)
+            cam.fov = 60
+            return cam
+        end,
+    },
     -- Behind it on short final.
-    { TOUCHDOWN - 18, function(p)
-        local cam = chase(p, 116, 0, 31, 40)
-        cam.fov = 45
-        return cam
-    end },
+    {
+        TOUCHDOWN - 18,
+        function(p)
+            local cam = chase(p, 116, 0, 31, 40)
+            cam.fov = 45
+            return cam
+        end,
+    },
     -- From beside the runway, a long lens that widens as it comes: it
     -- touches down, passes and rolls out.
-    { math.huge, function(p)
-        local d = geo.distance(SPOT, p)
-        local fov = math.deg(2 * math.atan(SPAN * 5 / (2 * d)))
-        return {
-            lon = SPOT.lon, lat = SPOT.lat, alt = SPOT.alt, sea = true, eye = true,
-            look_at = { lon = p.lon, lat = p.lat, alt = p.alt + 4 },
-            fov = math.max(15, math.min(60, fov)), roll = 0,
-        }
-    end },
+    {
+        math.huge,
+        function(p)
+            local d = geo.distance(SPOT, p)
+            local fov = math.deg(2 * math.atan(SPAN * 5 / (2 * d)))
+            return {
+                lon = SPOT.lon,
+                lat = SPOT.lat,
+                alt = SPOT.alt,
+                sea = true,
+                eye = true,
+                look_at = { lon = p.lon, lat = p.lat, alt = p.alt + 4 },
+                fov = math.max(15, math.min(60, fov)),
+                roll = 0,
+            }
+        end,
+    },
 }
 
 local M = { name = "Haneda approach", duration = TOUCHDOWN + ROLL_T }
@@ -132,15 +156,17 @@ end
 function M.step(s, t, frame)
     local p = pose(t)
     s.model:set(p)
-    frame:text_anchored("bottom-left", 1,
-        string.format("Haneda 34L  alt %4.0f m  hdg %03.0f", p.alt, p.heading), "accent")
+    frame:text_anchored(
+        "bottom-left",
+        1,
+        string.format("Haneda 34L  alt %4.0f m  hdg %03.0f", p.alt, p.heading),
+        "accent"
+    )
     for _, shot in ipairs(SHOTS) do
         if t < shot[1] then return shot[2](p) end
     end
 end
 
-function M.stop(s)
-    s.model:remove()
-end
+function M.stop(s) s.model:remove() end
 
 return M

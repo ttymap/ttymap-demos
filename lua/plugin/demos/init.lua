@@ -48,7 +48,9 @@ local function play(scene)
         release = RELEASE,
     })
     s.esc = ttymap.register_keybind({
-        id = "demos_stop", key = "Esc", label = "Demos: stop the scene",
+        id = "demos_stop",
+        key = "Esc",
+        label = "Demos: stop the scene",
         invoke = function() stop() end,
     })
     s.tick = ttymap.on_tick(function(frame, dt)
@@ -64,7 +66,9 @@ end
 
 local function open()
     local all = {}
-    for i, name in ipairs(SCENES) do all[i] = require("plugin.demos.scenes." .. name) end
+    for i, name in ipairs(SCENES) do
+        all[i] = require("plugin.demos.scenes." .. name)
+    end
     local rows = all
     ttymap.palette.open({
         prompt = "demo> ",
@@ -85,13 +89,15 @@ local function open()
         execute = function(idx)
             local scene = rows[idx]
             if not scene then return end
-            if playing and playing.scene == scene then stop() else play(scene) end
+            if playing and playing.scene == scene then
+                stop()
+            else
+                play(scene)
+            end
         end,
     })
 end
 
-function M.setup()
-    ttymap.register_palette_command({ label = "Demos", invoke = open })
-end
+function M.setup() ttymap.register_palette_command({ label = "Demos", invoke = open }) end
 
 return M
