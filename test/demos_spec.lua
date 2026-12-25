@@ -16,13 +16,18 @@ local function watch_models()
     ttymap.map.add_model = function(spec)
         local h, m = add(spec), {}
         function m:set(pose) return h:set(pose) end
-        function m:remove() live[m] = nil; return h:remove() end
+        function m:remove()
+            live[m] = nil
+            return h:remove()
+        end
         live[m] = true
         return m
     end
     return function()
         local n = 0
-        for _ in pairs(live) do n = n + 1 end
+        for _ in pairs(live) do
+            n = n + 1
+        end
         return n
     end
 end
@@ -35,9 +40,7 @@ local function km_from_haneda()
     return math.sqrt(dx * dx + dy * dy)
 end
 
-local function play()
-    t.keys(":", "Demos", "Enter", "Haneda", "Enter")
-end
+local function play() t.keys(":", "Demos", "Enter", "Haneda", "Enter") end
 
 describe("demos", function()
     it("lists the Haneda approach", function()
